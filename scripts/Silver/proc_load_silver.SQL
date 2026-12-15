@@ -3,9 +3,9 @@
 Stored Procedure: Load Silver Layer ( Bronze -> Silver)
 =========================================================================
 Script Purpose:
-  this stored procedure performs ETL( Etract, Transform, & Load) to populate the 
-  'silver' Schema from the bronze schema after transformations.
-   it performs the following actions:
+this stored procedure performs ETL( Etract, Transform, & Load) to populate the 
+silver Schema from the bronze schema after transformations.
+it performs the following actions:
   - Truncate the silver table before loading data.
   - Uses the `INSERT INTO` command to load data from the bronze tables to the silver Tables.
 Various Data transformations processes has been undertaken including 
