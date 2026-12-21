@@ -1,0 +1,927 @@
+As a data architech we will be designing a mordern data architechture.
+As a data engineer we will be writing code to do ETL and prepare the data for analysis.
+As a data modeller we will be creating a new data model from scratch for analysis.
+we will be using SQL saver for this project.
+SQL projects have 3 diffrent components
+	1) Data warehousing: is about how to organise, structure, and prepare your data for analysis
+			ETL/ELT processing
+			Data Architechture
+			Data Integration
+			Data Cleaning
+			Data Load
+			Data Modelling
+	2) Exploratory Data Analysis(EDA): Understanding Data(Basic Queries, Data Profiling, Simple Aggregations, Subquery).
+
+	3)Advanced Data Analytics: Answer Business Questions using(Complex Queries, Window Functions, CTE, Subqueries, Reports) in Power BI and Tableau.
+so we begin with data warehousing 
+A Data Warehouse is A subject-oriented, intergrated, time-variant, and non-volatile collection of data in support of management decision-making process.
+	ETL is the core element of the data warehouse and you can spend 90% of the work on ETL this entails moving data from the source preparing the data and then load it to the target
+	first we Etract the data from the source exactly as it is and do nothing on the data or raw data
+	secondly we tranform the extracted data we can change the form and this is where most of the work is done to improve and clean the data, integrate the data and put it exactly into the 
+	format that we need.
+	Lastly we load the transformed data into the target which is our data warehouse.
+we can use various tachniques in the ETL process. so we will begin with Extraction and the diffrent techniques we will use.
+Extraction method- pull extraction
+Extract types- full extraction
+Extraction Techniques- file parsing
+
+Transformation:
+DAta Enrichment
+Data Intergration
+Derived Columns
+Data Normalization and Standardization
+Business Rules and Logic
+Data Aggregations
+
+Data Cleaning:
+Remove duplicates
+Data filtering
+Handling missing values
+Handling invalid values 
+Outlier detection
+Data type casting
+Handling unwanted spaces
+
+loading the Data:
+Load Processing type will be Batch Processing.
+Load Method Full Load Truncate and Insert
+Slowly Changing Dimensions(SCD) we will use SCD1 Overwrite
+
+
+The next stage is to design the data architecture and we will look at four main types
+1) Data Warehouse
+2) Data Lake
+3) Data Lakehouse 
+4) Data Mesh
+
+So we will work with the Datawarehouse for this project
+	we have various approaches we can use 
+	1) Immon
+	2) Kimball
+	3) Data Vault
+	4) Medallion Architecture: Bonze layer, Silver layer and Gold layer
+we will be using the Medallion Architecture
+
+			Bronze Layer				Silver layer			Gold Layer
+Definition		-raw,unprocessed data as is from source	-clean & standardize data	-Business-Ready data
+
+Objectives		-Traceability and Debugging		-Prepare data for analysis	-Provide data to be consumed for reporting and analytics
+
+Object Types		-Tables					-Tables				-Views
+
+Load Method		-Full Load(Truncate & Insert)		-Full Load(Truncate & Insert)	-None
+
+Data Transformation	-None(as-is)				-Data Cleaning			-Data Integration
+								-Data Standardization		-Data Aggregation
+								-Data Normalization		-Business logic and rules
+								-Derived Columns
+								-Data Enrichment
+
+Data Modeling		-None(as-is)				-None(as-is)			-Start Schema
+												-Aggregated Objects
+												-Flat Tables
+
+Target Audience		-Data Engineers				-Data Analyst			-Data Analyst
+								-Data Engineers			-Business Users
+
+Note: it is very important we do SOC which is the (seperation of components) that is we make sure we are not doing the same thing in the same components and each components has its own task
+so in the deffrent layers we will be carring out diffrent activities and we dont do the same activity in the same layer. In the Bronze layer we ingest the data and leave it exactly as it is
+and in the silver layer we clean the data and do all of the neccessary transformations, and in the Gold layer we do business analysis.
+
+The next step we choose The Project Naming conventions. We have several but for ths project we will use snake_case( lower case and an underscore as seperation) eg customer_info
+- Next we decide the language we will use through out the project in this case English
+Bronze Rules:
+- Starts with the source system name eg crm, erp and use the exact table name from the source system eg crm_customer_info
+Silver Rules
+- eg crm_customer_info
+Gold Rules:
+- All names most use meaningful, business-aligned names for tables startig with the category prefix eg dim_customer( Dimension table for customers), fact_sales( Fact table containing sales
+trabsactions)
+Surrogate Keys: All primary keys in dimension tables must use the suffix _key. eg customer_key( Surrogate key in the dim_customers table)
+Technical Columns:
+All the technical columns must start with the prefix dwh. These are columns we might add that does not come from the source system and are sometimes called metadata columns. Eg
+dwh_load_date( System generated column which shows the date the record was loaded)
+
+BUILDING THE BRONZE LAYER
+	Building the bronze layer will take diffrent actions which include:-
+	1) Analysing source systems, interview source systems experts.
+	2) Coding and Ingestion
+	3) Validation Data completeness & schema checks to ensure the right data is in the right schema
+	4) Doc and version: Data Documenting Versioning in Git
+1) Analysing source system we sit down with the source system experts and ask them several questions to help us understand the source system on these various issues
+	A) Business Context Ownership
+	- who owns the data?
+	- what business process it supports( customer transactions, supply chain logistics, financial reporting)
+	- system and Data documentation
+	- Data model & Data catalog
+	B) Architecture & Technology Stack
+	- how is data store( SQL saver, oracle,AWS. Azure)
+	- what are the integration capabilities( API, Kafka, File Extract, Direct DB)
+	C) Extract and Load
+	- incremental vs full loads
+	- Data scope & historical needs
+	- what is the expected size of the extracts
+	- are there any data volume limitations
+	- how to aviod impacting the source system's performance 
+	- Authentication and Authorization( Tokens, SSH keys, VPN, IP white listing)
+	DDL script Bronze Layer
+Coding and Ingestion
+We begin by creating the various tables i the bronze layer. 'CREATE TABLE bronze.crm'
+IF OBJECT_ID ('bronze.crm_cust_info' , 'U') IS NOT NULL
+	DROP TABLE bronze.crm_cust_info;
+CREATE TABLE bronze.crm_cust_info(
+	cst_id INT,
+	cst_key NVARCHAR(50),
+	cst_firstname NVARCHAR(50),
+	cst_lastname NVARCHAR(50),
+	cst_marital_status NVARCHAR(50),
+	cst_gndr NVARCHAR(50),
+	cst_create_date NVARCHAR(50),
+);
+IF OBJECT_ID ('bronze.crm_prd_info' , 'U') IS NOT NULL
+	DROP TABLE bronze.crm_prd_info;
+CREATE TABLE bronze.crm_prd_info(
+	prd_id INT,
+	prd_key NVARCHAR(50),
+	prd_nm NVARCHAR(50),
+	prd_cost INT,
+	prd_line NVARCHAR(50),
+	prd_start_dt DATETIME,
+	prd_end_dt DATETIME
+);
+IF OBJECT_ID ('bronze.crm_sales_details' , 'U') IS NOT NULL
+	DROP TABLE bronze.crm_sales_details;
+CREATE TABLE bronze.crm_sales_details(
+	sls_ord_num NVARCHAR(50),
+	sls_prd_key NVARCHAR(50),
+	sls_cust_id INT,
+	sls_order_dt INT,
+	sls_ship_dt INT,
+	sls_due_dt INT,
+	sls_sales INT,
+	sls_quantity INT,
+	sls_price INT
+);
+IF OBJECT_ID ('bronze.erp_cust_az12' , 'U') IS NOT NULL
+	DROP TABLE bronze.erp_cust_az12;
+CREATE TABLE bronze.erp_cust_az12(
+	cid NVARCHAR(50),
+	bdate DATE,
+	gen NVARCHAR(50)
+);
+IF OBJECT_ID ('bronze.erp_loc_a101' , 'U') IS NOT NULL
+	DROP TABLE bronze.erp_loc_a101;
+CREATE TABLE bronze.erp_loc_a101(
+	cid NVARCHAR(50),
+	cntry NVARCHAR(50)
+);
+IF OBJECT_ID ('bronze.erp_px_cat_g1v2' , 'U') IS NOT NULL
+	DROP TABLE bronze.erp_px_cat_g1v2;
+CREATE TABLE bronze.erp_px_cat_g1v2(
+	id NVARCHAR(50),
+	cat NVARCHAR(50),
+	subcat NVARCHAR(50),
+	maintenance NVARCHAR(50)
+
+the load method we are going to use is the bulk insert which in one operation is going to load all the data from the source files to the database and  we create a start procedure for the
+script and save since we are going to use it everyday.
+
+CREATE OR ALTER PROCEDURE bronze.load_bronze AS
+BEGIN
+	DECLARE @start_time DATETIME, @end_time DATETIME, @batch_start_time DATETIME, @batch_end_time DATETIME;
+	BEGIN TRY
+		SET @batch_start_time = GETDATE();
+		PRINT '====================================================';
+		PRINT 'Loading Bronze Layer';
+		PRINT '====================================================';
+
+		PRINT '----------------------------------------------------';
+		PRINT 'Loading CRM Tables';
+		PRINT '----------------------------------------------------';
+		
+		SET @start_time = GETDATE();
+		PRINT '>> Truncating Table: bronze.crm_cust_info';
+		TRUNCATE TABLE bronze.crm_cust_info;
+
+		PRINT '>> Inserting Data Into: bronze.crm_cust_info';
+		BULK INSERT bronze.crm_cust_info
+		FROM 'C:\Users\cross\data warehouse project\datasets\source_crm\cust_info.csv'
+		WITH (
+			FIRSTROW = 2,
+			FIELDTERMINATOR = ',',
+			TABLOCK
+		);
+		SET @end_time = GETDATE();
+		PRINT '>> Load Duration: ' + CAST(DATEDIFF(Second, @start_time,@end_time) AS NVARCHAR) + 'seconds';
+		PRINT '--------------------';
+
+		SET @start_time = GETDATE();
+		PRINT '>> Truncating Table: bronze.crm_prd_info';
+		TRUNCATE TABLE bronze.crm_prd_info;
+
+		PRINT '>> Inserting Data Into: bronze.crm_prd_info';
+		BULK INSERT bronze.crm_prd_info
+		FROM 'C:\Users\cross\data warehouse project\datasets\source_crm\prd_info.csv'
+		WITH (
+			FIRSTROW = 2,
+			FIELDTERMINATOR = ',',
+			TABLOCK
+		);
+		SET @end_time = GETDATE();
+		PRINT '>> Load Duration: ' + CAST(DATEDIFF(Second, @start_time,@end_time) AS NVARCHAR) + 'seconds';
+		PRINT '--------------------';
+		
+
+		SET @start_time = GETDATE();
+		PRINT '>> Truncating Table: bronze.crm_sales_details';
+		TRUNCATE TABLE bronze.crm_sales_details;
+
+		PRINT '>> Inserting Data Into: bronze.crm_sales_details';
+		BULK INSERT bronze.crm_sales_details
+		FROM 'C:\Users\cross\data warehouse project\datasets\source_crm\sales_details.csv'
+		WITH (
+			FIRSTROW = 2,
+			FIELDTERMINATOR = ',',
+			TABLOCK
+		);
+		SET @end_time = GETDATE();
+		PRINT '>> Load Duration: ' + CAST(DATEDIFF(Second, @start_time,@end_time) AS NVARCHAR) + 'seconds';
+		PRINT '--------------------';
+	
+		PRINT '----------------------------------------------------';
+		PRINT 'Loading ERP Tables';
+		PRINT '----------------------------------------------------';
+		
+		SET @start_time = GETDATE();
+		PRINT '>> Truncating Table: bronze.erp_cust_az12';
+		TRUNCATE TABLE bronze.erp_cust_az12;
+
+		PRINT '>> Inserting Data Into: bronze.erp_cust_az12';
+		BULK INSERT bronze.erp_cust_az12
+		FROM 'C:\Users\cross\data warehouse project\datasets\source_erp\CUST_AZ12.csv'
+		WITH (
+			FIRSTROW = 2,
+			FIELDTERMINATOR = ',',
+			TABLOCK
+		);
+		SET @end_time = GETDATE();
+		PRINT '>> Load Duration: ' + CAST(DATEDIFF(Second, @start_time,@end_time) AS NVARCHAR) + 'seconds';
+		PRINT '--------------------';
+		
+		SET @start_time = GETDATE();
+		PRINT '>> Truncating Table: bronze.erp_loc_a101';
+		TRUNCATE TABLE bronze.erp_loc_a101;
+
+		PRINT '>> Inserting Data Into: bronze.erp_loc_a101';
+		BULK INSERT bronze.erp_loc_a101
+		FROM 'C:\Users\cross\data warehouse project\datasets\source_erp\LOC_A101.csv'
+		WITH (
+			FIRSTROW = 2,
+			FIELDTERMINATOR = ',',
+			TABLOCK
+		);
+		SET @end_time = GETDATE();
+		PRINT '>> Load Duration: ' + CAST(DATEDIFF(Second, @start_time,@end_time) AS NVARCHAR) + 'seconds';
+		PRINT '--------------------';
+	
+		SET @start_time = GETDATE();
+		PRINT '>> Truncating Table: bronze.erp_px_cat_g1v2';
+		TRUNCATE TABLE bronze.erp_px_cat_g1v2;
+
+		PRINT '>> Inserting Data Into: bronze.erp_px_cat_g1v2';
+		BULK INSERT bronze.erp_px_cat_g1v2
+		FROM 'C:\Users\cross\data warehouse project\datasets\source_erp\PX_CAT_G1V2.csv'
+		WITH (
+			FIRSTROW = 2,
+			FIELDTERMINATOR = ',',
+			TABLOCK
+		);
+		SET @end_time = GETDATE();
+		PRINT '>> Load Duration: ' + CAST(DATEDIFF(Second, @start_time,@end_time) AS NVARCHAR) + 'seconds';
+		PRINT '--------------------';
+		SET @batch_end_time = GETDATE();
+		PRINT '============================================'
+		PRINT 'Loading Bronze Layer is Completed';
+		PRINT '  -Total Load Duration: ' +  CAST(DATEDIFF(Second, @batch_start_time,@batch_end_time) AS NVARCHAR) + 'seconds';
+		PRINT '============================================';
+	END TRY
+	BEGIN CATCH
+		PRINT '============================================'
+		PRINT ' ERROR OCCURED DURING LOADING BRONZE LAYER'
+		PRINT 'Error Message' + ERROR_MESSAGE();
+		PRINT 'Error Message' + CAST (ERROR_NUMBER() AS NVARCHAR);
+		PRINT 'Error Message' + CAST (ERROR_STATE() AS NVARCHAR);
+		PRINT '============================================'
+	END CATCH
+END
+
+
+
+SILVER LAYER
+	Now we will continue with the silver layer and here most of the heavy lifting will be done that is Data Cleaning and Transformation. we begin with:-
+-Analysing: Explore and Understanding the data.
+-Coding: Data Cleaning here we first check the data quality and write transformations to improve the quality of the data and then we insert the improved data into the the silver layer.
+-Validating: here we do data corrctness checks and make sure the data is well validated and if we identify any issues with the data then we will go back to the cleaning stage improve the 
+quality and the check and validate.
+-DOCS & Version: Data Documenting and Versioning in Git.
+
+[DataWarehouse].[bronze].[crm_cust_info]
+
+SELECT TOP (1000)* FROM [DataWarehouse].[bronze].[crm_cust_info]
+SELECT TOP (1000) * FROM [DataWarehouse].[bronze].[crm_prd_info]
+SELECT TOP (1000) * FROM [DataWarehouse].[bronze].[crm_sales_details]
+SELECT TOP (1000)* FROM [DataWarehouse].[bronze].[erp_cust_az12]
+SELECT TOP (1000) * FROM [DataWarehouse].[bronze].[erp_loc_a101]
+SELECT TOP (1000) * FROM [DataWarehouse].[bronze].[erp_px_cat_g1v2]
+
+so we have to create METADATA COLUMNS. these are extra columns added by the engineers that do not originate from the source data that are added to provide extra information for each records
+examples include:-
+	create_date: the record's load timestamp.
+	update_date: the records last update timestamp
+	source_system:the origin system of the record
+	file_location: the file source of the record.
+these can be used to quickly identify and issue and understand where it is comimg from and be able to handle that issue.
+so we are going to create one of such columns for all our data tables. 
+	dwh_create_date DATETIME2 DEFAULT GETDATE()
+
+we begin with the first table and we check for duplicates and null values from the primary key and handle them.
+crm_cust_info
+
+SELECT
+cst_id,
+COUNT(*)
+FROM silver.crm_cust_info
+GROUP BY cst_id
+HAVING COUNT(*) >1 OR cst_id IS NULL
+
+-- Check for unwanted spaces
+--  Expectation: No Result
+SELECT cst_lastname
+FROM silver.crm_cust_info
+WHERE cst_lastname != TRIM(cst_lastname)
+
+-- Data Standardization & Consistency
+SELECT DISTINCT cst_gndr
+FROM silver.crm_cust_info
+SELECT * FROM silver.crm_cust_info
+
+ SELECT
+ *
+ FROM(
+ SELECT
+ *,
+ ROW_NUMBER() OVER (PARTITION BY cst_id ORDER BY cst_create_date DESC) as flag_last
+ FROM bronze.crm_cust_info
+ )t WHERE flag_last = 1
+
+NEXT we check for unwanted spaces in the string values.
+Then we change the abbreviations into full values.
+
+  INSERT INTO silver.crm_cust_info(
+	cst_id,
+	 cst_key,
+	cst_firstname,
+	cst_lastname,
+	 cst_marital_status,
+	cst_gndr,
+	cst_create_date)
+ SELECT
+ cst_id,
+ cst_key,
+ TRIM(cst_firstname) AS cst_firstname,
+ TRIM(cst_lastname) AS cst_lastname,
+ CASE WHEN UPPER(TRIM( cst_marital_status)) = 'S' THEN 'Single'
+	  WHEN UPPER(TRIM(cst_marital_status)) = 'M' THEN 'Married'
+	  ELSE 'n/a'
+END cst_marital_status,-- Normalize marital status values to readable format
+ CASE WHEN UPPER(TRIM( cst_gndr)) = 'F' THEN 'Female'
+	  WHEN UPPER(TRIM(cst_gndr)) = 'M' THEN 'Male'
+	  ELSE 'n/a'
+END cst_gndr,-- Normalize gender values to readable format
+ cst_create_date
+ FROM(
+ SELECT
+ *,
+ ROW_NUMBER() OVER (PARTITION BY cst_id ORDER BY cst_create_date DESC) as flag_last
+ FROM bronze.crm_cust_info
+ WHERE cst_id IS NOT NULL
+ )t WHERE flag_last = 1 -- Select the most recent record per customer
+
+WE go to the next table
+crm_prd_info
+
+WE check for null, missing values and duplicates from the primary key 
+
+INSERT INTO silver.crm_prd_info(
+	prd_id,
+	cat_id,
+	prd_key,
+	prd_nm,
+	prd_cost,
+	prd_line,
+	prd_start_dt,
+	prd_end_dt 
+)
+SELECT 
+	prd_id,
+	REPLACE(SUBSTRING(prd_key, 1, 5), '-' , '_') AS cat_id,-- Extract category ID
+	SUBSTRING(prd_key, 7, LEN(prd_key)) AS prd_key,        -- Extract product key
+	prd_nm, 
+	ISNULL(prd_cost, 0) AS prd_cost,
+	CASE WHEN UPPER(TRIM(prd_line)) = 'M' THEN 'Mountain'
+		 WHEN UPPER(TRIM(prd_line)) = 'R' THEN 'Road'
+		 WHEN UPPER(TRIM(prd_line)) = 'S' THEN 'Other Sales'
+		 WHEN UPPER(TRIM(prd_line)) = 'T' THEN 'Touring'
+		 ELSE 'n/a'
+	END AS prd_line, -- Map product line codes to descriptive values
+	CAST (prd_start_dt AS DATE) AS prd_start_dt,
+	CAST(
+		LEAD(prd_start_dt) OVER ( PARTITION BY prd_key ORDER BY prd_start_dt) -1 
+		AS DATE
+		) AS prd_end_dt -- calculate end date as one day before the start date
+FROM bronze.crm_prd_info
+
+
+
+
+
+
+
+-- Check for Nulls or Duplicates in primary key
+-- Expectation: No result
+SELECT
+cst_id,
+COUNT(*)
+FROM silver.crm_cust_info
+GROUP BY cst_id
+HAVING COUNT(*) >1 OR cst_id IS NULL
+
+-- Check for unwanted spaces
+--  Expectation: No Result
+SELECT prd_nm
+FROM silver.crm_prd_info
+WHERE prd_nm != TRIM(prd_nm);
+
+-- Data Standardization & Consistency
+SELECT DISTINCT prd_line
+FROM silver.crm_prd_info
+SELECT * FROM silver.crm_cust_info
+-- check for null or negative numbers
+SELECT prd_cost
+FROM silver.crm_prd_info
+WHERE prd_cost < 0 OR prd_cost IS NULL
+
+-- Check for invalid date orders
+SELECT *
+FROM silver.crm_prd_info
+WHERE prd_start_dt > prd_end_dt
+
+
+
+
+we move to the next Table siver.crm_sales_details
+the business rule for sales, quantity and price is that sales = quantity*price so we have to verify and look for where this values have issues and adjust and also non negative values.
+
+
+
+
+INSERT INTO silver.crm_sales_details(
+	sls_ord_num,
+	sls_prd_key,
+	sls_cust_id,
+	sls_order_dt,
+	sls_ship_dt,
+	sls_due_dt,
+	sls_sales,
+	sls_quantity,
+	sls_price
+)
+SELECT
+sls_ord_num,
+sls_prd_key,
+sls_cust_id,
+CASE WHEN sls_order_dt = 0 OR LEN(sls_order_dt) != 8 THEN NULL
+	ELSE CAST(CAST(sls_order_dt AS VARCHAR) AS DATE)
+END AS sls_order_dt,
+CASE WHEN sls_ship_dt = 0 OR LEN(sls_ship_dt) != 8 THEN NULL
+	ELSE CAST(CAST(sls_ship_dt AS VARCHAR) AS DATE)
+END AS sls_ship_dt,
+CASE WHEN sls_due_dt = 0 OR LEN(sls_due_dt) != 8 THEN NULL
+	ELSE CAST(CAST(sls_due_dt AS VARCHAR) AS DATE)
+END AS sls_due_dt,
+CASE WHEN sls_sales IS NULL OR sls_sales <= 0 OR sls_sales != sls_quantity * ABS(sls_price)
+		THEN  sls_quantity * ABS(sls_price)
+	ELSE sls_sales
+END AS sls_sales,
+sls_quantity,
+CASE WHEN sls_price IS NULL OR sls_price <= 0
+		THEN sls_sales / NULLIF(sls_quantity, 0)
+	ELSE sls_price
+END AS sls_price
+FROM bronze.crm_sales_details
+
+SELECT * FROM silver.crm_sales_details
+
+
+
+
+
+-- Check for invalid date orders
+SELECT
+NULLIF(sls_order_dt,0) sls_order_dt
+FROM silver.crm_sales_details
+WHERE sls_order_dt <=0
+OR LEN(sls_order_dt) !=8
+OR sls_order_dt > 20500101
+OR sls_order_dt < 19000101
+
+SELECT sls_ship_dt
+FROM silver.crm_sales_details
+WHERE sls_order_dt < sls_ship_dt
+OR sls_ship_dt <= 0
+OR LEN(sls_ship_dt) !=8
+OR sls_ship_dt > 20500101
+OR sls_ship_dt < 19000101
+
+--check data consistency between sales quantity and price
+-- sales = quantity * price
+-- values must not be null negative or zero
+
+SELECT
+sls_sales as old_sls_sales,
+sls_quantity,
+sls_price as old_sls_price, 
+CASE WHEN sls_sales IS NULL OR sls_sales <= 0 OR sls_sales != sls_quantity * ABS(sls_price)
+		THEN  sls_quantity * ABS(sls_price)
+	ELSE sls_sales
+END AS sls_sales,
+CASE WHEN sls_price IS NULL OR sls_price <= 0
+		THEN sls_sales / NULLIF(sls_quantity, 0)
+	ELSE sls_price
+END AS sls_price
+FROM bronze.crm_sales_details
+WHERE sls_sales != sls_quantity * sls_price
+OR sls_sales IS NULL OR sls_quantity IS NULL OR sls_price IS NULL
+OR sls_sales <= 0 OR sls_quantity <= 0 OR sls_price <= 0
+ORDER BY sls_sales, sls_quantity, sls_price
+
+
+
+WE move to the next table in the ERP 
+
+
+INSERT INTO silver.erp_cust_az12( cid, bdate, gen)
+SELECT 
+CASE WHEN cid LIKE 'NAS' THEN SUBSTRING(cid, 4,LEN(cid)) -- Remove 'NAS' prefix if present 
+	 ELSE cid
+END AS cid,
+CASE WHEN bdate > GETDATE() THEN NULL
+	 ELSE bdate
+END AS bdate,-- Set future birthdates to null
+CASE WHEN UPPER(TRIM(gen)) IN ( 'F', 'FEMALE') THEN 'Female'
+	 WHEN UPPER(TRIM(gen)) IN ( 'M', 'MALE') THEN 'Male'
+	 ELSE 'n/a'
+END AS gen -- Normalize gender values and handle unknow cases
+FROM bronze.erp_cust_az12
+
+
+next table
+INSERT INTO silver.erp_loc_a101(cid,cntry)
+SELECT 
+REPLACE(cid, '-', '') AS cid,
+CASE WHEN TRIM(cntry) = 'DE' THEN 'Germany'
+	 WHEN TRIM(cntry) IN ('US', 'USA') THEN 'United States'
+	 WHEN TRIM(cntry) = ' ' OR cntry IS NULL THEN 'n/a'
+	ELSE TRIM(cntry)
+END AS cntry -- Normalize handle missing or Null country values
+FROM bronze.erp_loc_a101
+
+next table
+ bronze.erp_px_cat_g1v2
+INSERT INTO silver.erp_px_cat_g1v2(
+id,
+cat,
+subcat,
+maintenance
+)
+SELECT
+id,
+cat,
+subcat,
+maintenance
+FROM bronze.erp_px_cat_g1v2
+
+
+ The script of loading the silver layer
+
+
+CREATE OR ALTER PROCEDURE silver.load_silver AS
+BEGIN
+	DECLARE @start_time DATETIME, @end_time DATETIME, @batch_start_time DATETIME, @batch_end_time DATETIME;
+	BEGIN TRY
+		SET @batch_start_time = GETDATE();
+		PRINT '====================================================';
+		PRINT 'Loading Silver Layer';
+		PRINT '====================================================';
+
+		PRINT '----------------------------------------------------';
+		PRINT 'Loading CRM Tables';
+		PRINT '----------------------------------------------------';
+		
+		SET @start_time = GETDATE();
+		PRINT '>> Truncating Table: silver.crm_cust_info';
+		TRUNCATE TABLE silver.crm_cust_info;
+
+		PRINT '>> Inserting Data Into: silver.crm_cust_info';
+		INSERT INTO silver.crm_cust_info(
+			cst_id,
+			cst_key,
+			cst_firstname,
+			cst_lastname,
+			cst_marital_status,
+			cst_gndr,
+			cst_create_date)
+		 SELECT
+		 cst_id,
+		 cst_key,
+		 TRIM(cst_firstname) AS cst_firstname,
+		 TRIM(cst_lastname) AS cst_lastname,
+		 CASE WHEN UPPER(TRIM( cst_marital_status)) = 'S' THEN 'Single'
+			  WHEN UPPER(TRIM(cst_marital_status)) = 'M' THEN 'Married'
+			  ELSE 'n/a'
+		END cst_marital_status,
+		 CASE WHEN UPPER(TRIM( cst_gndr)) = 'F' THEN 'Female'
+			  WHEN UPPER(TRIM(cst_gndr)) = 'M' THEN 'Male'
+			  ELSE 'n/a'
+		END cst_gndr,
+		 cst_create_date
+		 FROM(
+		 SELECT
+		 *,
+		 ROW_NUMBER() OVER (PARTITION BY cst_id ORDER BY cst_create_date DESC) as flag_last
+		 FROM bronze.crm_cust_info
+		 WHERE cst_id IS NOT NULL
+		 )t WHERE flag_last = 1
+		SET @end_time = GETDATE();
+		PRINT '>> Load Duration: ' + CAST(DATEDIFF(Second, @start_time,@end_time) AS NVARCHAR) + 'seconds';
+		PRINT '--------------------';
+
+		SET @start_time = GETDATE();
+		PRINT '>> Truncating Table: silver.crm_prd_info';
+		TRUNCATE TABLE silver.crm_prd_info;
+
+		PRINT '>> Inserting Data Into: silver.crm_prd_info';
+		INSERT INTO silver.crm_prd_info(
+			prd_id,
+			cat_id,
+			prd_key,
+			prd_nm,
+			prd_cost,
+			prd_line,
+			prd_start_dt,
+			prd_end_dt 
+		)
+		SELECT 
+			prd_id,
+			REPLACE(SUBSTRING(prd_key, 1, 5), '-' , '_') AS cat_id,
+			SUBSTRING(prd_key, 7, LEN(prd_key)) AS prd_key,        
+			prd_nm, 
+			ISNULL(prd_cost, 0) AS prd_cost,
+			CASE WHEN UPPER(TRIM(prd_line)) = 'M' THEN 'Mountain'
+				 WHEN UPPER(TRIM(prd_line)) = 'R' THEN 'Road'
+				 WHEN UPPER(TRIM(prd_line)) = 'S' THEN 'Other Sales'
+				 WHEN UPPER(TRIM(prd_line)) = 'T' THEN 'Touring'
+				 ELSE 'n/a'
+			END AS prd_line,
+			CAST (prd_start_dt AS DATE) AS prd_start_dt,
+			CAST(
+				LEAD(prd_start_dt) OVER ( PARTITION BY prd_key ORDER BY prd_start_dt) -1 
+				AS DATE
+				) AS prd_end_dt 
+		FROM bronze.crm_prd_info;
+		SET @end_time = GETDATE();
+		PRINT '>> Load Duration: ' + CAST(DATEDIFF(Second, @start_time,@end_time) AS NVARCHAR) + 'seconds';
+		PRINT '--------------------';
+		
+
+		SET @start_time = GETDATE();
+		PRINT '>> Truncating Table: silver.crm_sales_details';
+		TRUNCATE TABLE silver.crm_sales_details;
+
+		PRINT '>> Inserting Data Into: silver.crm_sales_details';
+		INSERT INTO silver.crm_sales_details(
+			sls_ord_num,
+			sls_prd_key,
+			sls_cust_id,
+			sls_order_dt,
+			sls_ship_dt,
+			sls_due_dt,
+			sls_sales,
+			sls_quantity,
+			sls_price
+		)
+		SELECT
+		sls_ord_num,
+		sls_prd_key,
+		sls_cust_id,
+		CASE WHEN sls_order_dt = 0 OR LEN(sls_order_dt) != 8 THEN NULL
+			ELSE CAST(CAST(sls_order_dt AS VARCHAR) AS DATE)
+		END AS sls_order_dt,
+		CASE WHEN sls_ship_dt = 0 OR LEN(sls_ship_dt) != 8 THEN NULL
+			ELSE CAST(CAST(sls_ship_dt AS VARCHAR) AS DATE)
+		END AS sls_ship_dt,
+		CASE WHEN sls_due_dt = 0 OR LEN(sls_due_dt) != 8 THEN NULL
+			ELSE CAST(CAST(sls_due_dt AS VARCHAR) AS DATE)
+		END AS sls_due_dt,
+		CASE WHEN sls_sales IS NULL OR sls_sales <= 0 OR sls_sales != sls_quantity * ABS(sls_price)
+				THEN  sls_quantity * ABS(sls_price)
+			ELSE sls_sales
+		END AS sls_sales,
+		sls_quantity,
+		CASE WHEN sls_price IS NULL OR sls_price <= 0
+				THEN sls_sales / NULLIF(sls_quantity, 0)
+			ELSE sls_price
+		END AS sls_price
+		FROM bronze.crm_sales_details;
+		SET @end_time = GETDATE();
+		PRINT '>> Load Duration: ' + CAST(DATEDIFF(Second, @start_time,@end_time) AS NVARCHAR) + 'seconds';
+		PRINT '--------------------';
+	
+		PRINT '----------------------------------------------------';
+		PRINT 'Loading ERP Tables';
+		PRINT '----------------------------------------------------';
+		
+		SET @start_time = GETDATE();
+		PRINT '>> Truncating Table: silver.erp_cust_az12';
+		TRUNCATE TABLE silver.erp_cust_az12;
+
+		PRINT '>> Inserting Data Into: silver.erp_cust_az12';
+		INSERT INTO silver.erp_cust_az12( cid, bdate, gen)
+		SELECT 
+		CASE WHEN cid LIKE 'NAS%' THEN SUBSTRING(TRIM(cid), 4, LEN(TRIM(cid))) 
+			 ELSE TRIM(cid)
+		END AS cid,
+		CASE WHEN bdate > GETDATE() THEN NULL
+			 ELSE bdate
+		END AS bdate,
+		CASE WHEN UPPER(TRIM(gen)) IN ( 'F', 'FEMALE') THEN 'Female'
+			 WHEN UPPER(TRIM(gen)) IN ( 'M', 'MALE') THEN 'Male'
+			 ELSE 'n/a'
+		END AS gen
+		FROM bronze.erp_cust_az12;
+		SET @end_time = GETDATE();
+		PRINT '>> Load Duration: ' + CAST(DATEDIFF(Second, @start_time,@end_time) AS NVARCHAR) + 'seconds';
+		PRINT '--------------------';
+		
+		SET @start_time = GETDATE();
+		PRINT '>> Truncating Table: silver.erp_loc_a101';
+		TRUNCATE TABLE silver.erp_loc_a101;
+
+		PRINT '>> Inserting Data Into: silver.erp_loc_a101';
+		INSERT INTO silver.erp_loc_a101(cid,cntry)
+		SELECT 
+		REPLACE(cid, '-', '') AS cid,
+		CASE WHEN TRIM(cntry) = 'DE' THEN 'Germany'
+			 WHEN TRIM(cntry) IN ('US', 'USA') THEN 'United States'
+			 WHEN TRIM(cntry) = ' ' OR cntry IS NULL THEN 'n/a'
+			ELSE TRIM(cntry)
+		END AS cntry 
+		FROM bronze.erp_loc_a101;
+		SET @end_time = GETDATE();
+		PRINT '>> Load Duration: ' + CAST(DATEDIFF(Second, @start_time,@end_time) AS NVARCHAR) + 'seconds';
+		PRINT '--------------------';
+	
+		SET @start_time = GETDATE();
+		PRINT '>> Truncating Table: silver.erp_px_cat_g1v2';
+		TRUNCATE TABLE silver.erp_px_cat_g1v2;
+
+		PRINT '>> Inserting Data Into: silver.erp_px_cat_g1v2';
+		INSERT INTO silver.erp_px_cat_g1v2(
+		id,
+		cat,
+		subcat,
+		maintenance
+		)
+		SELECT
+		id,
+		cat,
+		subcat,
+		maintenance
+		FROM bronze.erp_px_cat_g1v2
+		SET @end_time = GETDATE();
+		PRINT '>> Load Duration: ' + CAST(DATEDIFF(Second, @start_time,@end_time) AS NVARCHAR) + 'seconds';
+		PRINT '--------------------';
+		SET @batch_end_time = GETDATE();
+		PRINT '============================================'
+		PRINT 'Loading Silver Layer is Completed';
+		PRINT '  -Total Load Duration: ' +  CAST(DATEDIFF(Second, @batch_start_time,@batch_end_time) AS NVARCHAR) + 'seconds';
+		PRINT '============================================';
+	END TRY
+	BEGIN CATCH
+		PRINT '============================================'
+		PRINT ' ERROR OCCURED DURING LOADING SILVER LAYER'
+		PRINT 'Error Message' + ERROR_MESSAGE();
+		PRINT 'Error Message' + CAST (ERROR_NUMBER() AS NVARCHAR);
+		PRINT 'Error Message' + CAST (ERROR_STATE() AS NVARCHAR);
+		PRINT '============================================'
+	END CATCH
+END
+
+
+
+
+Now we continue with the Gold Layer.
+SELECT
+ci.cst_id,
+ci.cst_key,
+ci.cst_firstname,
+ci.cst_lastname,
+ci.cst_marital_status,
+ci.cst_gndr,
+ci.cst_create_date,
+ca.bdate,
+ca.gen
+FROM silver.crm_cust_info ci
+LEFT JOIN silver.erp_cust_az12 ca
+ON ci.cst_id = ca.cid
+
+EXECUTE bronze.load_bronze;
+EXECUTE silver.load_silver;
+
+
+
+test
+SELECT DISTINCT ci.cst_gndr,
+ca.gen,
+CASE WHEN ci.cst_gndr != 'n/a'
+	THEN ci.cst_gndr -- crm is master for dender
+	ELSE COALESCE(ca.gen, 'n/a')
+END AS new_gen
+FROM silver.crm_cust_info ci
+LEFT JOIN silver.erp_cust_az12 ca
+ON ci.cst_key = ca.cid
+LEFT JOIN silver.erp_loc_a101 ce
+ON ci.cst_key = ce.cid
+ORDER BY 1,2
+
+
+
+
+CREATE VIEW gold.dim_customers AS
+SELECT 
+	ROW_NUMBER() OVER(ORDER BY cst_id) AS customer_key, 
+	ci.cst_id AS customer_id,
+	ci.cst_key AS customer_name,
+	ci.cst_firstname AS firstname,
+	ci.cst_lastname AS lastname,
+	ci.cst_marital_status AS marital_status,
+	ce.cntry AS country,
+	CASE WHEN ci.cst_gndr != 'n/a'
+		THEN ci.cst_gndr -- crm is master for dender
+		ELSE COALESCE(ca.gen, 'n/a')
+	END AS gender,
+	ca.bdate AS birthdate,
+	ci.cst_create_date AS create_date
+FROM silver.crm_cust_info ci
+LEFT JOIN silver.erp_cust_az12 ca
+ON ci.cst_key = ca.cid
+LEFT JOIN silver.erp_loc_a101 ce
+ON ci.cst_key = ce.cid
+
+
+
+CREATE VIEW gold.dim_products AS
+SELECT
+	ROW_NUMBER() OVER(ORDER BY prd_key) AS product_key, 
+	pr.prd_id AS product_id,
+	pr.prd_key AS product_number,
+	pr.prd_nm AS product_name,
+	pr.cat_id AS category_id,
+	pd.cat AS category,
+	pd.subcat AS subcategory,
+	pd.maintenance,
+	pr.prd_cost AS product_cost,
+	pr.prd_line AS product_line,
+	pr.prd_start_dt AS product_start_date
+FROM silver.crm_prd_info pr
+LEFT JOIN silver.erp_px_cat_g1v2 pd
+ON pr.cat_id = pd.id
+WHERE prd_end_dt IS NULL -- Filter out historical data
+
+
+CREATE VIEW gold.fact_sales AS
+SELECT 
+	sa.sls_ord_num AS order_number,
+	pd.product_key,
+	cu.customer_key,
+	sa.sls_order_dt AS order_date,
+	sa.sls_ship_dt AS shipping_date,
+	sa.sls_due_dt AS due_date,
+	sa.sls_sales AS sales_amount,
+	sls_quantity AS quantity,
+	sa.sls_price AS price
+FROM silver.crm_sales_details sa
+LEFT JOIN gold.dim_customers cu
+ON sls_cust_id = customer_id
+LEFT JOIN gold.dim_products pd
+ON sa.sls_prd_key = pd.product_number
