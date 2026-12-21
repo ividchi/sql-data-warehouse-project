@@ -12,6 +12,14 @@ usage:
 ==============================================================================================
 */
 
+--====================================================
+-- Create dimension gold.dm_customers
+--===================================================
+IF OBJECT_ID('gold.dim_customers', 'v') IS NOT NULL 
+DROP VIEW gold.dim_customers;
+
+GO
+
 CREATE VIEW gold.dim_customers AS
 SELECT 
 	ROW_NUMBER() OVER(ORDER BY cst_id) AS customer_key, 
@@ -31,7 +39,15 @@ FROM silver.crm_cust_info ci
 LEFT JOIN silver.erp_cust_az12 ca
 ON ci.cst_key = ca.cid
 LEFT JOIN silver.erp_loc_a101 ce
-ON ci.cst_key = ce.cid
+ON ci.cst_key = ce.cid;
+
+--====================================================
+-- Create dimension gold.dm_products
+--===================================================
+IF OBJECT_ID('gold.dim_products', 'v') IS NOT NULL 
+DROP VIEW gold.dim_products;
+
+GO
 
 CREATE VIEW gold.dim_products AS
 SELECT
@@ -50,6 +66,15 @@ FROM silver.crm_prd_info pr
 LEFT JOIN silver.erp_px_cat_g1v2 pd
 ON pr.cat_id = pd.id
 WHERE prd_end_dt IS NULL; -- Filter out historical data
+
+
+--====================================================
+-- Create fact gold.fact_sales
+--===================================================
+IF OBJECT_ID('gold.fact_sales', 'v') IS NOT NULL 
+DROP VIEW gold.fact_sales;
+
+GO
 
 CREATE VIEW gold.fact_sales AS
 SELECT 
