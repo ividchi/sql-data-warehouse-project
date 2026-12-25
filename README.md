@@ -84,10 +84,10 @@ Sales trends over time
 6. Query the Gold layer for business insights.
 
 # Author
-. Chi I-Vid Soft Ndeh
-. Junior Data Analyst | Business Intelligence |
-. GitHub: github.com/ividchi
-. LinkedIn: linkedin.com/in/chi-i-vid-soft-ndeh-536065181
-. Project Repository: sql-data-warehouse-project
+# Chi I-Vid Soft Ndeh
+Junior Data Analyst | Business Intelligence |
+GitHub: github.com/ividchi
+LinkedIn: linkedin.com/in/chi-i-vid-soft-ndeh-536065181
+Project Repository: sql-data-warehouse-project
 # License
 This project is licensed under the MIT License.
