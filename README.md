@@ -24,17 +24,6 @@ The project follows the *Medallion Architecture*, a widely used pattern in moder
 
 ![Data Warehouse Architecture](docs/Model_Architecture.png)
 
-### Data Flow
-
-![Data Flow](docs/data_flow.png)
-
-### Ingestion Model
-
-![Ingestion Model](docs/ingestion%20model%20new.png)
-
-### Star Schema (Gold Layer)
-
-![Star Schema](docs/star_schema1.png)
 
 ---
 
