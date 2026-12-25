@@ -47,8 +47,8 @@ sql-data-warehouse-project/
 └── README.md
 ```
 # Key Features
-. End-to-end ETL process using T-SQL.
-. Implementation of Bronze → Silver → Gold layers.
+- End-to-end ETL process using T-SQL.
+- Implementation of Bronze → Silver → Gold layers.
 . Dimensional modeling (Star Schema).
 . Creation of dimension tables (e.g. dim_customers, dim_products).
 . Creation of fact tables for sales analysis.
