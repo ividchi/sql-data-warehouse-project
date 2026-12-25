@@ -47,21 +47,21 @@ sql-data-warehouse-project/
 └── README.md
 ```
 # Key Features
-. End-to-end ETL process using T-SQL
-. Implementation of Bronze → Silver → Gold layers
-. Dimensional modeling (Star Schema)
-. Creation of dimension tables (e.g. dim_customers, dim_products)
-. Creation of fact tables for sales analysis
-. Data quality checks and validation
-. Data catalog documentation for the Gold layer
-. SQL analytics on customer behaviour, product performance, and sales trends
+. End-to-end ETL process using T-SQL.
+. Implementation of Bronze → Silver → Gold layers.
+. Dimensional modeling (Star Schema).
+. Creation of dimension tables (e.g. dim_customers, dim_products).
+. Creation of fact tables for sales analysis.
+. Data quality checks and validation.
+. Data catalog documentation for the Gold layer.
+. SQL analytics on customer behaviour, product performance, and sales trends.
 
 # Technologies Used
-.SQL Server / T-SQL
-.Medallion Architecture
-.ETL Concepts
-.Dimensional Modeling (Star Schema)
-.Data Quality Validation
+. SQL Server / T-SQL.
+. Medallion Architecture.
+. ETL Concepts.
+. Dimensional Modeling (Star Schema).
+. Data Quality Validation.
 
 # Business Value
 This project simulates a real-world data engineering workflow by:
@@ -85,9 +85,9 @@ Sales trends over time
 
 # Author
 # Chi I-Vid Soft Ndeh
-Junior Data Analyst | Business Intelligence |
-GitHub: github.com/ividchi
-LinkedIn: linkedin.com/in/chi-i-vid-soft-ndeh-536065181
-Project Repository: sql-data-warehouse-project
+Junior Data Analyst | Business Intelligence.
+. GitHub: github.com/ividchi.
+. LinkedIn: linkedin.com/in/chi-i-vid-soft-ndeh-536065181.
+. Project Repository: sql-data-warehouse-project.
 # License
 This project is licensed under the MIT License.
